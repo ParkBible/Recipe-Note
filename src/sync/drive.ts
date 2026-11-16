@@ -1,5 +1,6 @@
 import type { Recipe } from '@/types';
 import type { Tombstone } from '@/data/db';
+import { isFridgeState, type FridgeState } from '@/data/fridge';
 import { parseHealthReview } from '@/lib/health';
 
 /**
@@ -15,6 +16,8 @@ export interface SyncFile {
   version: 1;
   recipes: Recipe[];
   tombstones: Tombstone[];
+  /** 냉장고 기능 전 파일·아직 아무도 고친 적 없으면 없다 */
+  fridge?: FridgeState;
 }
 
 export class AuthRequiredError extends Error {}
@@ -68,6 +71,7 @@ export async function downloadSyncFile(): Promise<{ fileId: string; data: SyncFi
       version: 1,
       recipes: Array.isArray(data?.recipes) ? data.recipes.filter(isRecipe).map(dropInvalidImageId).map(dropInvalidHealth).map(dropInvalidMemo) : [],
       tombstones: Array.isArray(data?.tombstones) ? data.tombstones.filter(isTombstone) : [],
+      ...(isFridgeState(data?.fridge) ? { fridge: data.fridge } : {}),
     },
   };
 }

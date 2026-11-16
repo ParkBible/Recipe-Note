@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { AiSuggestion, AsyncStatus, Recommendation } from '@/types';
 import { recommendRecipes, saveRecipe, suggestRecipesWithAi } from '@/api';
 import { seasonings } from '@/lib/ingredients';
-import { useStoredList } from '@/hooks/useStoredList';
+import { useFridge } from '@/hooks/useFridge';
 import { usePreviewState } from '@/hooks/usePreviewState';
 import { PageHeader } from '@/components/layout/PageHeader';
 import { Button, EmptyState, ErrorMessage } from '@/components/ui';
@@ -18,8 +18,8 @@ import styles from './pages.module.css';
 
 export function FridgePage() {
   const preview = usePreviewState();
-  // 냉장고에는 있는 재료를 모두 넣어 두고, 이 브라우저에 기억한다
-  const [ingredients, setIngredients] = useStoredList('fridge', ['계란', '대파', '토마토', '김치', '밥']);
+  // 냉장고에는 있는 재료를 모두 넣어 두고, 로그인했으면 다른 기기와 동기화한다
+  const [ingredients, setIngredients] = useFridge();
   // 꼭 넣을 재료. 냉장고에서 빠진 재료는 자동으로 빠진다
   const [mustUseRaw, setMustUse] = useState<string[]>([]);
   const mustUse = mustUseRaw.filter((name) => ingredients.includes(name));

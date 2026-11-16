@@ -7,8 +7,10 @@ import {
   onRecipesChanged,
   pruneOrphanImages,
   versionOf,
+  type ChangeSource,
   type Tombstone,
 } from '@/data/db';
+import { clearFridge, onFridgeChanged, syncFridge } from '@/data/fridge';
 import {
   AuthRequiredError,
   deleteDriveFile,
@@ -24,6 +26,7 @@ import {
  * - 같은 레시피는 updatedAt(없으면 createdAt)이 늦은 쪽이 이긴다.
  * - 삭제 기록(tombstone)이 그 레시피의 마지막 수정보다 늦으면 삭제가 이긴다.
  * 파일 전체를 덮어쓰는 방식보다 두 기기에서 서로 다른 레시피를 고쳐도 둘 다 남는다.
+ * 냉장고 재료 목록(이 기기 localStorage)도 같은 파일에 실어 합친다. 규칙은 data/fridge.ts.
  */
 
 export type SyncStatus = 'off' | 'idle' | 'syncing' | 'error' | 'auth';
@@ -72,6 +75,7 @@ const readLocal = async (): Promise<SyncFile> => ({
 const sortById = (f: SyncFile) => ({
   recipes: [...f.recipes].sort((a, b) => a.id.localeCompare(b.id)),
   tombstones: [...f.tombstones].sort((a, b) => a.id.localeCompare(b.id)),
+  fridge: f.fridge ?? null,
 });
 
 const sameContent = (a: SyncFile, b: SyncFile) => JSON.stringify(sortById(a)) === JSON.stringify(sortById(b));
@@ -140,6 +144,7 @@ export async function claimLocalData(email: string) {
       await db.tombstones.clear();
       await db.images.clear();
     });
+    clearFridge();
     emitRecipesChanged('remote');
   }
   try {
@@ -181,8 +186,10 @@ async function runOnce() {
   try {
     const remote = await downloadSyncFile();
     if (gen !== generation) return;
-    const { merged, changed } = await mergeIntoLocal(remote?.data ?? EMPTY);
+    const { merged: mergedRecipes, changed } = await mergeIntoLocal(remote?.data ?? EMPTY);
     if (changed) emitRecipesChanged('remote');
+    const fridge = syncFridge(remote?.data.fridge);
+    const merged: SyncFile = fridge ? { ...mergedRecipes, fridge } : mergedRecipes;
     // 원격과 내용이 같으면 올리지 않는다
     if (!remote || !sameContent(merged, remote.data)) {
       if (gen !== generation) return;
@@ -223,17 +230,20 @@ export function startSync() {
   if (detach) return;
   generation++;
   setStatus('idle');
-  const offChange = onRecipesChanged((source) => {
+  const scheduleLocal = (source: ChangeSource) => {
     if (source !== 'local') return;
     clearTimeout(debounce);
     debounce = setTimeout(syncNow, LOCAL_DEBOUNCE_MS);
-  });
+  };
+  const offRecipes = onRecipesChanged(scheduleLocal);
+  const offFridge = onFridgeChanged(scheduleLocal);
   const onVisible = () => {
     if (document.visibilityState === 'visible' && Date.now() - lastAttempt > FOCUS_THROTTLE_MS) void syncNow();
   };
   document.addEventListener('visibilitychange', onVisible);
   detach = () => {
-    offChange();
+    offRecipes();
+    offFridge();
     document.removeEventListener('visibilitychange', onVisible);
     clearTimeout(debounce);
   };

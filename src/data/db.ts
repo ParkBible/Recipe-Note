@@ -54,7 +54,7 @@ export async function pruneOrphanImages(referenced?: Set<string>) {
 /** 동기화 병합에서 어느 쪽이 최신인지 비교하는 시각 */
 export const versionOf = (recipe: Recipe) => recipe.updatedAt ?? recipe.createdAt;
 
-type ChangeSource = 'local' | 'remote';
+export type ChangeSource = 'local' | 'remote';
 const listeners = new Set<(source: ChangeSource) => void>();
 
 /** 레시피가 바뀌면 알림. local = 이 기기에서 저장·수정·삭제, remote = 동기화로 다른 기기 변경이 들어옴 */
