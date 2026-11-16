@@ -1,6 +1,6 @@
 import type { Recipe } from '@/types';
 import type { Tombstone } from '@/data/db';
-import { isFridgeState, type FridgeState } from '@/data/fridge';
+import { parseFridge, type FridgeState } from '@/data/fridge';
 import { parseHealthReview } from '@/lib/health';
 
 /**
@@ -64,6 +64,7 @@ export async function downloadSyncFile(): Promise<{ fileId: string; data: SyncFi
   if (!fileId) return null;
   const res = await driveFetch(`${DRIVE_API}/files/${fileId}?alt=media`);
   const data = (await res.json()) as Partial<SyncFile> | null;
+  const fridge = parseFridge(data?.fridge);
   // 깨졌거나 예전 형식인 항목은 건너뛴다. 그대로 넣으면 목록에서 빠지거나 검색·추천이 터진다
   return {
     fileId,
@@ -71,7 +72,7 @@ export async function downloadSyncFile(): Promise<{ fileId: string; data: SyncFi
       version: 1,
       recipes: Array.isArray(data?.recipes) ? data.recipes.filter(isRecipe).map(dropInvalidImageId).map(dropInvalidHealth).map(dropInvalidMemo) : [],
       tombstones: Array.isArray(data?.tombstones) ? data.tombstones.filter(isTombstone) : [],
-      ...(isFridgeState(data?.fridge) ? { fridge: data.fridge } : {}),
+      ...(fridge ? { fridge } : {}),
     },
   };
 }
