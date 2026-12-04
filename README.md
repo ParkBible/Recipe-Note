@@ -114,6 +114,12 @@ npm run typecheck      # 타입체크만
 ### 반응형
 브레이크포인트 640 / 768 / 1024px. 767px 이하에서 상단 nav 가 **하단 탭바**로 바뀌고, 상세 페이지 2단 → 1단, 냉장고 페이지 좌우 → 상하로 바뀐다. 375px 폭에서 모든 화면·상태에 가로 스크롤이 없음을 확인했다.
 
+### 앱으로 설치 (PWA)
+`public/manifest.webmanifest` + 아이콘으로 홈 화면·독에 앱처럼 설치된다(주소창 없는 `standalone` 창). 서비스 워커는 두지 않아 오프라인 실행은 안 된다.
+- 안드로이드·데스크톱 크롬/엣지: 주소창의 설치 버튼 또는 메뉴 → **앱 설치**
+- iOS 사파리: 공유 → **홈 화면에 추가** (`apple-touch-icon.png` 사용)
+- 아이콘은 헤더 로고와 같은 셰프 모자(`Icon` 의 `chef`) + `--color-primary` 바탕이다. `icon-maskable-512.png` 는 안드로이드가 모양을 잘라 쓰는 전체 채움 버전.
+
 ## 화면 & 라우트
 
 | 경로 | 페이지 | 내용 |
@@ -140,6 +146,7 @@ server/              API 서버 (tsx 로 실행, server/tsconfig.json 으로 타
 ├─ aiRecommend.ts    냉장고 재료 → AI 요리 제안
 └─ errors.ts         HttpError (화면에 보여줄 메시지 + 상태 코드)
 api/index.ts         Vercel 함수 진입점 (server/app.ts 를 그대로 내보냄). vercel.json 이 /api/* 를 여기로 보낸다
+public/              그대로 루트에 복사되는 정적 파일 (PWA 매니페스트·앱 아이콘)
 
 src/
 ├─ types/            도메인 타입 (Recipe, Ingredient, RecipeStep, RecipeDraft, ExtractionResult, Recommendation, AsyncStatus)

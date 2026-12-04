@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "레시피 노트",
+  "short_name": "레시피 노트",
+  "description": "유튜브 요리 영상에서 레시피를 뽑아 저장하고, 냉장고 재료로 만들 수 있는 요리를 추천한다",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f6f7f6",
+  "theme_color": "#f6f7f6",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
